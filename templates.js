@@ -192,41 +192,50 @@ const TEMPLATES = {
 function kopHtml(d) {
   const ada = v => v && String(v).trim() && String(v).trim() !== '-';
 
-  const logoKiri  = d.logo_kiri
-    ? `<img src="${d.logo_kiri}" style="width:72px;height:72px;object-fit:contain;" alt="logo kiri"/>`
-    : `<div style="width:72px;height:72px;"></div>`;
-  const logoKanan = d.logo_kanan
-    ? `<img src="${d.logo_kanan}" style="width:72px;height:72px;object-fit:contain;" alt="logo kanan"/>`
-    : `<div style="width:72px;height:72px;"></div>`;
+  // Pengaturan tampilan kop (ubah di sini bila perlu)
+  const FONT_KOP     = 'font-family:Arial,Helvetica,sans-serif;';
+  const UKURAN_LOGO  = 56;   // piksel
+  const LEBAR_KOLOM  = 56;   // lebar kolom logo kiri & kanan (harus sama agar teks tetap di tengah)
 
-  const pemerintah = ada(d.pemerintah_sekolah)
-    ? `<div style="font-size:14px;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;line-height:1.35;">${d.pemerintah_sekolah}</div>` : '';
-  const dinas = ada(d.dinas_sekolah)
-    ? `<div style="font-size:14px;font-weight:bold;text-transform:uppercase;line-height:1.35;">${d.dinas_sekolah}</div>` : '';
+  const logo = (src, alt) => src
+    ? `<img src="${src}" style="width:${UKURAN_LOGO}px;height:${UKURAN_LOGO}px;object-fit:contain;" alt="${alt}"/>`
+    : `<div style="width:${UKURAN_LOGO}px;height:${UKURAN_LOGO}px;"></div>`;
 
-  const alamat = [
+  const baris = (isi, gaya) => `<div style="margin:0;padding:0;${FONT_KOP}${gaya}">${isi}</div>`;
+
+  // Baris 1-2: pemerintah & dinas (huruf biasa, kapital)
+  const atas = [];
+  if (ada(d.pemerintah_sekolah)) atas.push(baris(d.pemerintah_sekolah, 'font-size:16px;line-height:1.2;text-transform:uppercase;'));
+  if (ada(d.dinas_sekolah))      atas.push(baris(d.dinas_sekolah,      'font-size:16px;line-height:1.2;text-transform:uppercase;'));
+
+  // Baris 3: nama sekolah (tebal, besar)
+  const nama = baris(d.nama_sekolah, 'font-size:20px;line-height:1.25;font-weight:bold;text-transform:uppercase;');
+
+  // Baris 4: alamat + telepon + kode pos dalam satu baris
+  const teksAlamat = [
     ada(d.alamat_sekolah)  ? d.alamat_sekolah : '',
-    ada(d.kodepos_sekolah) ? `Kode Pos ${d.kodepos_sekolah}` : '',
-  ].filter(Boolean).join(', ');
+    ada(d.telp_sekolah)    ? `Telp.&nbsp;${d.telp_sekolah}` : '',
+    ada(d.kodepos_sekolah) ? `Kode&nbsp;Pos.&nbsp;${d.kodepos_sekolah}` : '',
+  ].filter(Boolean).join(' ');
 
-  const kontak = [
-    ada(d.telp_sekolah)    ? `Telp. ${d.telp_sekolah}`       : '',
+  // Baris 5: email (dan website, jika diisi)
+  const teksKontak = [
     ada(d.email_sekolah)   ? `Email: ${d.email_sekolah}`     : '',
     ada(d.website_sekolah) ? `Website: ${d.website_sekolah}` : '',
   ].filter(Boolean).join(' &nbsp;|&nbsp; ');
 
+  const bawah = [];
+  if (teksAlamat) bawah.push(baris(teksAlamat, 'font-size:12px;line-height:1.3;'));
+  if (teksKontak) bawah.push(baris(teksKontak, 'font-size:12px;line-height:1.3;'));
+
   return `
     <table style="width:100%;border-collapse:collapse;">
       <tr>
-        <td style="width:82px;text-align:center;vertical-align:middle;">${logoKiri}</td>
-        <td style="text-align:center;vertical-align:middle;padding:0 10px;">
-          ${pemerintah}
-          ${dinas}
-          <div class="kop-nama-sekolah">${d.nama_sekolah}</div>
-          ${alamat ? `<div class="kop-alamat">${alamat}</div>` : ''}
-          ${kontak ? `<div class="kop-alamat">${kontak}</div>` : ''}
+        <td style="width:${LEBAR_KOLOM}px;text-align:left;vertical-align:middle;padding:0;">${logo(d.logo_kiri, 'logo kiri')}</td>
+        <td style="text-align:center;vertical-align:middle;padding:0 4px;">
+          ${atas.join('')}${nama}${bawah.join('')}
         </td>
-        <td style="width:82px;text-align:center;vertical-align:middle;">${logoKanan}</td>
+        <td style="width:${LEBAR_KOLOM}px;text-align:right;vertical-align:middle;padding:0;">${logo(d.logo_kanan, 'logo kanan')}</td>
       </tr>
     </table>`;
 }
