@@ -130,21 +130,21 @@ function dataKop() {
   return {
     pemerintah_sekolah: settings.pemerintah ?? 'PEMERINTAH KABUPATEN MAGELANG',
     dinas_sekolah:      settings.dinas          || '',
-    ...dataKop(),
+    nama_sekolah:       settings.nama_sekolah   || 'NAMA SEKOLAH',
+    alamat_sekolah:     settings.alamat         || '',
+    kodepos_sekolah:    settings.kodepos        || '',
+    telp_sekolah:       settings.telp           || '',
+    email_sekolah:      settings.email          || '',
+    website_sekolah:    settings.website        || '',
+    logo_kiri:          settings.logo_kiri      || '',
+    logo_kanan:         settings.logo_kanan     || '',
   };
 }
 
 function collectData() {
   const data = {
     jenis_surat:    currentType,
-    nama_sekolah:   settings.nama_sekolah   || 'SMP NEGERI 1 YOGYAKARTA',
-    dinas_sekolah:  settings.dinas          || '',
-    alamat_sekolah: settings.alamat         || 'Alamat Sekolah',
-    telp_sekolah:   settings.telp           || '-',
-    email_sekolah:  settings.email          || '-',
-    website_sekolah:settings.website        || '',
-    logo_kiri:      settings.logo_kiri      || '',
-    logo_kanan:     settings.logo_kanan     || '',
+    ...dataKop(),
     nomor_surat:    updateNomor(),
     tempat_ttd:     document.getElementById('tempat-ttd').value,
     tanggal_surat:  document.getElementById('tanggal-surat').value,
