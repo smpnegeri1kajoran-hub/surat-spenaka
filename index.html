@@ -228,6 +228,15 @@
         <input type="text" id="set-website" placeholder="www.spenaka.sch.id"/>
       </div>
       <div class="form-row">
+        <div class="form-group"><label>Font Kop Surat</label><select id="set-font-kop" onchange="perbaruiContohFont()"></select></div>
+        <div class="form-group"><label>Font Isi Surat</label><select id="set-font-isi" onchange="perbaruiContohFont()"></select></div>
+      </div>
+      <div class="font-contoh">
+        <div id="contoh-font-kop" style="font-size:15px;font-weight:bold;">SMP NEGERI 1 KAJORAN</div>
+        <div id="contoh-font-isi" style="font-size:13px;">Yang bertanda tangan di bawah ini, menerangkan dengan sesungguhnya bahwa siswa tersebut adalah peserta didik aktif.</div>
+        <div class="font-catatan">Font harus terpasang di komputer/perangkat yang dipakai. Jika belum terpasang, tampilan otomatis memakai font serupa.</div>
+      </div>
+      <div class="form-row">
         <div class="form-group"><label>Kode Surat</label><input type="text" id="set-kode" placeholder="421"/></div>
         <div class="form-group"><label>Nomor Urut Awal</label><input type="number" id="set-nomor-awal" value="1" min="1"/></div>
       </div>

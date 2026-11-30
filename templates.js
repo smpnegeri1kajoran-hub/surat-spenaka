@@ -189,11 +189,31 @@ const TEMPLATES = {
 
 // ─── HELPERS ─────────────────────────────────────────
 
+// ─── DAFTAR FONT ─────────────────────────────────────
+// Kunci = nama yang tampil di menu. Nilai = urutan font (font cadangan dipakai jika font utama
+// tidak terpasang di perangkat). Tambah font baru cukup dengan menambah satu baris di sini.
+const DAFTAR_FONT = {
+  'Times New Roman':   "'Times New Roman', Times, 'Liberation Serif', serif",
+  'Arial':             "Arial, Helvetica, 'Liberation Sans', sans-serif",
+  'Calibri':           "Calibri, Carlito, 'Segoe UI', Arial, sans-serif",
+  'Cambria':           "Cambria, Caladea, Georgia, serif",
+  'Tahoma':            "Tahoma, Verdana, 'DejaVu Sans', sans-serif",
+  'Verdana':           "Verdana, 'DejaVu Sans', sans-serif",
+  'Georgia':           "Georgia, 'Times New Roman', serif",
+  'Garamond':          "Garamond, 'EB Garamond', 'Times New Roman', serif",
+  'Century Gothic':    "'Century Gothic', 'URW Gothic', Arial, sans-serif",
+  'Bookman Old Style': "'Bookman Old Style', Bookman, 'URW Bookman', Georgia, serif",
+};
+
+function stackFont(nama, cadangan) {
+  return DAFTAR_FONT[nama] || DAFTAR_FONT[cadangan] || DAFTAR_FONT['Arial'];
+}
+
 function kopHtml(d) {
   const ada = v => v && String(v).trim() && String(v).trim() !== '-';
 
   // Pengaturan tampilan kop (ubah di sini bila perlu)
-  const FONT_KOP    = 'font-family:Arial,Helvetica,sans-serif;';
+  const FONT_KOP    = 'font-family:' + stackFont(d.font_kop, 'Arial') + ';';
   const LEBAR_KOLOM = 76;  // lebar maksimum area logo kiri & kanan (px). Harus sama agar teks tetap di tengah.
   const INSET_ATAS  = 3;   // jarak (px) agar tepi atas logo sejajar dengan puncak huruf baris pertama
   const INSET_BAWAH = 2;   // jarak (px) agar tepi bawah logo sejajar dengan dasar huruf baris terakhir

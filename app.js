@@ -138,6 +138,7 @@ function dataKop() {
     website_sekolah:    settings.website        || '',
     logo_kiri:          settings.logo_kiri      || '',
     logo_kanan:         settings.logo_kanan     || '',
+    font_kop:           settings.font_kop       || 'Arial',
   };
 }
 
@@ -414,6 +415,7 @@ async function loadSettingsFromFirebase() {
   try {
     const doc = await db.collection('config').doc('sekolah').get();
     if (doc.exists) settings = doc.data();
+    terapkanFont();
     // Selalu muat logo dari GitHub (bukan dari Firestore)
     await loadLogos();
     setSyncStatus('ok');
@@ -421,6 +423,28 @@ async function loadSettingsFromFirebase() {
     console.error('Load settings error:', e);
     setSyncStatus('err');
   }
+}
+
+// ── Font surat ────────────────────────────────────
+// Font isi dipasang lewat variabel CSS (--font-isi) sehingga berlaku di preview, arsip, dan cetak.
+// Font kop dibaca langsung oleh kopHtml() dari data surat (font_kop).
+function terapkanFont() {
+  document.documentElement.style.setProperty('--font-isi', stackFont(settings.font_isi, 'Times New Roman'));
+}
+
+function isiPilihanFont() {
+  const opsi = Object.keys(DAFTAR_FONT).map(n => `<option value="${n}">${n}</option>`).join('');
+  ['set-font-kop', 'set-font-isi'].forEach(id => { document.getElementById(id).innerHTML = opsi; });
+  document.getElementById('set-font-kop').value = settings.font_kop || 'Arial';
+  document.getElementById('set-font-isi').value = settings.font_isi || 'Times New Roman';
+  perbaruiContohFont();
+}
+
+function perbaruiContohFont() {
+  const kop = document.getElementById('set-font-kop').value;
+  const isi = document.getElementById('set-font-isi').value;
+  document.getElementById('contoh-font-kop').style.fontFamily = stackFont(kop, 'Arial');
+  document.getElementById('contoh-font-isi').style.fontFamily = stackFont(isi, 'Times New Roman');
 }
 
 function openSettings() {
@@ -438,6 +462,7 @@ function openSettings() {
   document.getElementById('settings-status').textContent = '';
   // Tampilkan preview logo saat ini
   refreshLogoPreview();
+  isiPilihanFont();
 }
 
 function closeSettings() {
@@ -457,6 +482,8 @@ async function saveSettings() {
     dinas:        document.getElementById('set-dinas').value,
     pemerintah:   document.getElementById('set-pemerintah').value.trim(),
     kodepos:      document.getElementById('set-kodepos').value.trim(),
+    font_kop:     document.getElementById('set-font-kop').value,
+    font_isi:     document.getElementById('set-font-isi').value,
     nama_sekolah: document.getElementById('set-nama-sekolah').value,
     alamat:       document.getElementById('set-alamat').value,
     telp:         document.getElementById('set-telp').value,
@@ -470,6 +497,7 @@ async function saveSettings() {
     await db.collection('config').doc('sekolah').set(newSettings, { merge: true });
     settings = { ...settings, ...newSettings };
     closeSettings();
+    terapkanFont();
     segarkanPreview();
     showToast('✅ Pengaturan berhasil disimpan', 'success');
   } catch(e) {
