@@ -193,13 +193,17 @@ function kopHtml(d) {
   const ada = v => v && String(v).trim() && String(v).trim() !== '-';
 
   // Pengaturan tampilan kop (ubah di sini bila perlu)
-  const FONT_KOP     = 'font-family:Arial,Helvetica,sans-serif;';
-  const UKURAN_LOGO  = 56;   // piksel
-  const LEBAR_KOLOM  = 56;   // lebar kolom logo kiri & kanan (harus sama agar teks tetap di tengah)
+  const FONT_KOP    = 'font-family:Arial,Helvetica,sans-serif;';
+  const LEBAR_KOLOM = 76;  // lebar maksimum area logo kiri & kanan (px). Harus sama agar teks tetap di tengah.
+  const INSET_ATAS  = 3;   // jarak (px) agar tepi atas logo sejajar dengan puncak huruf baris pertama
+  const INSET_BAWAH = 2;   // jarak (px) agar tepi bawah logo sejajar dengan dasar huruf baris terakhir
 
-  const logo = (src, alt) => src
-    ? `<img src="${src}" style="width:${UKURAN_LOGO}px;height:${UKURAN_LOGO}px;object-fit:contain;" alt="${alt}"/>`
-    : `<div style="width:${UKURAN_LOGO}px;height:${UKURAN_LOGO}px;"></div>`;
+  // Logo diregangkan setinggi blok teks kop (atas = baris pertama, bawah = baris terakhir),
+  // lebarnya mengikuti proporsi gambar sehingga tidak gepeng.
+  const logo = (src, alt, sisi) => `
+    <div style="width:${LEBAR_KOLOM}px;flex:none;position:relative;">
+      ${src ? `<img src="${src}" alt="${alt}" style="position:absolute;top:${INSET_ATAS}px;${sisi}:0;height:calc(100% - ${INSET_ATAS + INSET_BAWAH}px);max-width:100%;object-fit:contain;object-position:${sisi} center;"/>` : ''}
+    </div>`;
 
   const baris = (isi, gaya) => `<div style="margin:0;padding:0;${FONT_KOP}${gaya}">${isi}</div>`;
 
@@ -225,19 +229,17 @@ function kopHtml(d) {
   ].filter(Boolean).join(' &nbsp;|&nbsp; ');
 
   const bawah = [];
-  if (teksAlamat) bawah.push(baris(teksAlamat, 'font-size:12px;line-height:1.3;'));
-  if (teksKontak) bawah.push(baris(teksKontak, 'font-size:12px;line-height:1.3;'));
+  if (teksAlamat) bawah.push(baris(teksAlamat, 'font-size:11.5px;line-height:1.3;'));
+  if (teksKontak) bawah.push(baris(teksKontak, 'font-size:11.5px;line-height:1.3;'));
 
   return `
-    <table style="width:100%;border-collapse:collapse;">
-      <tr>
-        <td style="width:${LEBAR_KOLOM}px;text-align:left;vertical-align:middle;padding:0;">${logo(d.logo_kiri, 'logo kiri')}</td>
-        <td style="text-align:center;vertical-align:middle;padding:0 4px;">
-          ${atas.join('')}${nama}${bawah.join('')}
-        </td>
-        <td style="width:${LEBAR_KOLOM}px;text-align:right;vertical-align:middle;padding:0;">${logo(d.logo_kanan, 'logo kanan')}</td>
-      </tr>
-    </table>`;
+    <div style="display:flex;align-items:stretch;width:100%;">
+      ${logo(d.logo_kiri, 'logo kiri', 'left')}
+      <div style="flex:1 1 auto;min-width:0;text-align:center;padding:0 4px;">
+        ${atas.join('')}${nama}${bawah.join('')}
+      </div>
+      ${logo(d.logo_kanan, 'logo kanan', 'right')}
+    </div>`;
 }
 
 function ttdHtml(d) {
