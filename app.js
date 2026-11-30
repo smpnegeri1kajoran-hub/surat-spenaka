@@ -444,6 +444,11 @@ function closeSettings() {
   document.getElementById('modal-settings').style.display = 'none';
 }
 
+// Jika preview surat sedang tampil, buat ulang agar kop mengikuti pengaturan terbaru
+function segarkanPreview() {
+  if (document.querySelector('#surat-preview .kop-surat')) generatePreview();
+}
+
 async function saveSettings() {
   const statusEl = document.getElementById('settings-status');
   statusEl.textContent = 'Menyimpan...';
@@ -465,6 +470,7 @@ async function saveSettings() {
     await db.collection('config').doc('sekolah').set(newSettings, { merge: true });
     settings = { ...settings, ...newSettings };
     closeSettings();
+    segarkanPreview();
     showToast('✅ Pengaturan berhasil disimpan', 'success');
   } catch(e) {
     console.error(e);
