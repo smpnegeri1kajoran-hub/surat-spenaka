@@ -96,9 +96,15 @@ textarea { resize: vertical; min-height: 60px; }
 .data-table td { padding: 2px 0; font-size: 13px; }
 .data-table td:first-child { width: 140px; padding-right: 8px; }
 .data-table td:nth-child(2) { width: 14px; }
-.ttd-area { margin-top: 32px; }
-.ttd-kanan { text-align: right; }
-.ttd-nama { font-weight: bold; margin-top: 60px; text-decoration: underline; }
+.ttd-area { margin-top: 32px; display: flex; page-break-inside: avoid; break-inside: avoid; }
+.ttd-area.pos-kiri   { justify-content: flex-start; }
+.ttd-area.pos-tengah { justify-content: center; }
+.ttd-area.pos-kanan  { justify-content: flex-end; }
+.ttd-blok { min-width: 220px; max-width: 60%; }
+.ttd-blok.rata-kiri   { text-align: left; }
+.ttd-blok.rata-tengah { text-align: center; }
+.ttd-blok.rata-kanan  { text-align: right; }
+.ttd-nama { font-weight: bold; text-decoration: underline; }
 .ttd-nip { font-size: 12px; }
 
 /* ── Arsip ── */

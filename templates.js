@@ -190,20 +190,41 @@ const TEMPLATES = {
 // ─── HELPERS ─────────────────────────────────────────
 
 function kopHtml(d) {
-  const logoKiri  = d.logo_kiri  ? `<img src="${d.logo_kiri}"  style="width:72px;height:72px;object-fit:contain;" alt="logo kiri"/>` : `<div style="width:72px;height:72px;"></div>`;
-  const logoKanan = d.logo_kanan ? `<img src="${d.logo_kanan}" style="width:72px;height:72px;object-fit:contain;" alt="logo kanan"/>` : `<div style="width:72px;height:72px;"></div>`;
-  const dinas   = d.dinas_sekolah   ? `<div style="font-size:12px;text-transform:uppercase;letter-spacing:0.3px;">${d.dinas_sekolah}</div>` : '';
-  const website = d.website_sekolah ? `<div style="font-size:11px;">Website: ${d.website_sekolah}</div>` : '';
+  const ada = v => v && String(v).trim() && String(v).trim() !== '-';
+
+  const logoKiri  = d.logo_kiri
+    ? `<img src="${d.logo_kiri}" style="width:72px;height:72px;object-fit:contain;" alt="logo kiri"/>`
+    : `<div style="width:72px;height:72px;"></div>`;
+  const logoKanan = d.logo_kanan
+    ? `<img src="${d.logo_kanan}" style="width:72px;height:72px;object-fit:contain;" alt="logo kanan"/>`
+    : `<div style="width:72px;height:72px;"></div>`;
+
+  const pemerintah = ada(d.pemerintah_sekolah)
+    ? `<div style="font-size:14px;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;line-height:1.35;">${d.pemerintah_sekolah}</div>` : '';
+  const dinas = ada(d.dinas_sekolah)
+    ? `<div style="font-size:14px;font-weight:bold;text-transform:uppercase;line-height:1.35;">${d.dinas_sekolah}</div>` : '';
+
+  const alamat = [
+    ada(d.alamat_sekolah)  ? d.alamat_sekolah : '',
+    ada(d.kodepos_sekolah) ? `Kode Pos ${d.kodepos_sekolah}` : '',
+  ].filter(Boolean).join(', ');
+
+  const kontak = [
+    ada(d.telp_sekolah)    ? `Telp. ${d.telp_sekolah}`       : '',
+    ada(d.email_sekolah)   ? `Email: ${d.email_sekolah}`     : '',
+    ada(d.website_sekolah) ? `Website: ${d.website_sekolah}` : '',
+  ].filter(Boolean).join(' &nbsp;|&nbsp; ');
+
   return `
     <table style="width:100%;border-collapse:collapse;">
       <tr>
         <td style="width:82px;text-align:center;vertical-align:middle;">${logoKiri}</td>
         <td style="text-align:center;vertical-align:middle;padding:0 10px;">
+          ${pemerintah}
           ${dinas}
           <div class="kop-nama-sekolah">${d.nama_sekolah}</div>
-          <div class="kop-alamat">${d.alamat_sekolah}</div>
-          <div class="kop-alamat">Telp. ${d.telp_sekolah} &nbsp;|&nbsp; Email: ${d.email_sekolah}</div>
-          ${website}
+          ${alamat ? `<div class="kop-alamat">${alamat}</div>` : ''}
+          ${kontak ? `<div class="kop-alamat">${kontak}</div>` : ''}
         </td>
         <td style="width:82px;text-align:center;vertical-align:middle;">${logoKanan}</td>
       </tr>
@@ -214,13 +235,19 @@ function ttdHtml(d) {
   const tgl = d.tanggal_surat
     ? new Date(d.tanggal_surat).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'})
     : '...';
+  const pilihan = (v, daftar, def) => daftar.includes(v) ? v : def;
+  const posisi  = pilihan(d.ttd_posisi, ['kiri','tengah','kanan'], 'kanan');
+  const rata    = pilihan(d.ttd_rata,   ['kiri','tengah','kanan'], 'kiri');
+  const tinggi  = { kecil: 40, sedang: 64, besar: 90 }[d.ttd_ruang] || 64;
+
   return `
-    <div class="ttd-area">
-      <div class="ttd-kanan">
-        <p>${d.tempat_ttd||'Yogyakarta'}, ${tgl}</p>
-        <p>${d.jabatan_ttd||'Kepala Sekolah'},</p>
-        <div class="ttd-nama">${d.nama_ttd||'...'}</div>
-        <div class="ttd-nip">NIP. ${d.nip_ttd||'...'}</div>
+    <div class="ttd-area pos-${posisi}">
+      <div class="ttd-blok rata-${rata}">
+        <div>${d.tempat_ttd ? d.tempat_ttd + ', ' : ''}${tgl}</div>
+        <div>${d.jabatan_ttd || 'Kepala Sekolah'},</div>
+        <div class="ttd-ruang" style="height:${tinggi}px;"></div>
+        <div class="ttd-nama">${d.nama_ttd || '...'}</div>
+        ${d.nip_ttd ? `<div class="ttd-nip">NIP. ${d.nip_ttd}</div>` : ''}
       </div>
     </div>`;
 }

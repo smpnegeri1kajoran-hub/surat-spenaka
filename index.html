@@ -69,7 +69,7 @@
           <div class="form-row">
             <div class="form-group">
               <label>Tempat</label>
-              <input type="text" id="tempat-ttd" placeholder="Yogyakarta"/>
+              <input type="text" id="tempat-ttd" placeholder="Magelang"/>
             </div>
             <div class="form-group">
               <label>Tanggal Surat</label>
@@ -86,9 +86,35 @@
               <input type="text" id="nama-ttd" placeholder="Drs. Budi Santoso, M.Pd."/>
             </div>
           </div>
-          <div class="form-group" style="padding:0 20px 0;">
-            <label>NIP Penandatangan</label>
+          <div class="form-group">
+            <label>NIP Penandatangan <span style="font-weight:400;color:#aaa;">(kosongkan jika tidak ada)</span></label>
             <input type="text" id="nip-ttd" placeholder="197501012005011001"/>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Posisi Tanda Tangan</label>
+              <select id="ttd-posisi">
+                <option value="kiri">Kiri</option>
+                <option value="tengah">Tengah</option>
+                <option value="kanan" selected>Kanan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Perataan Teks</label>
+              <select id="ttd-rata">
+                <option value="kiri" selected>Rata kiri</option>
+                <option value="tengah">Tengah</option>
+                <option value="kanan">Rata kanan</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Ruang Tanda Tangan / Paraf</label>
+            <select id="ttd-ruang">
+              <option value="kecil">Kecil</option>
+              <option value="sedang" selected>Sedang</option>
+              <option value="besar">Besar</option>
+            </select>
           </div>
         </div>
         <div class="form-actions">
@@ -174,8 +200,12 @@
         </div>
       </div>
       <div class="form-group">
-        <label>Instansi Atasan <span style="font-weight:400;color:#aaa;">(opsional)</span></label>
-        <input type="text" id="set-dinas" placeholder="DINAS PENDIDIKAN KOTA YOGYAKARTA"/>
+        <label>Pemerintah Daerah <span style="font-weight:400;color:#aaa;">(baris paling atas kop, opsional)</span></label>
+        <input type="text" id="set-pemerintah" placeholder="PEMERINTAH KABUPATEN MAGELANG"/>
+      </div>
+      <div class="form-group">
+        <label>Dinas / Instansi Atasan <span style="font-weight:400;color:#aaa;">(opsional)</span></label>
+        <input type="text" id="set-dinas" placeholder="DINAS PENDIDIKAN DAN KEBUDAYAAN"/>
       </div>
       <div class="form-group">
         <label>Nama Sekolah</label>
@@ -183,11 +213,15 @@
       </div>
       <div class="form-group">
         <label>Alamat Sekolah</label>
-        <textarea id="set-alamat" rows="2" placeholder="Jl. Cik Di Tiro No.29, Yogyakarta 55223"></textarea>
+        <textarea id="set-alamat" rows="2" placeholder="Jl. Contoh No. 1, Kecamatan, Magelang"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Kode Pos <span style="font-weight:400;color:#aaa;">(opsional)</span></label>
+        <input type="text" id="set-kodepos" placeholder="56xxx"/>
       </div>
       <div class="form-row">
-        <div class="form-group"><label>Telepon</label><input type="text" id="set-telp" placeholder="(0274) 513269"/></div>
-        <div class="form-group"><label>Email</label><input type="text" id="set-email" placeholder="info@spenaka.sch.id"/></div>
+        <div class="form-group"><label>Telepon <span style="font-weight:400;color:#aaa;">(opsional)</span></label><input type="text" id="set-telp" placeholder="(0293) xxxxxx"/></div>
+        <div class="form-group"><label>Email <span style="font-weight:400;color:#aaa;">(opsional)</span></label><input type="text" id="set-email" placeholder="info@spenaka.sch.id"/></div>
       </div>
       <div class="form-group">
         <label>Website <span style="font-weight:400;color:#aaa;">(opsional)</span></label>

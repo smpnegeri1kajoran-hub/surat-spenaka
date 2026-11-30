@@ -125,6 +125,15 @@ function setToday() {
 }
 
 // ── Collect Form Data ─────────────────────────────
+// ── Data kop surat (selalu dari pengaturan terbaru) ─
+function dataKop() {
+  return {
+    pemerintah_sekolah: settings.pemerintah ?? 'PEMERINTAH KABUPATEN MAGELANG',
+    dinas_sekolah:      settings.dinas          || '',
+    ...dataKop(),
+  };
+}
+
 function collectData() {
   const data = {
     jenis_surat:    currentType,
@@ -142,6 +151,9 @@ function collectData() {
     jabatan_ttd:    document.getElementById('jabatan-ttd').value,
     nama_ttd:       document.getElementById('nama-ttd').value,
     nip_ttd:        document.getElementById('nip-ttd').value,
+    ttd_posisi:     document.getElementById('ttd-posisi').value,
+    ttd_rata:       document.getElementById('ttd-rata').value,
+    ttd_ruang:      document.getElementById('ttd-ruang').value,
   };
   TEMPLATES[currentType].fields.forEach(f => {
     const el = document.getElementById(`f_${f.id}`);
@@ -265,7 +277,7 @@ function filterArsipLocal() {
 async function bukaSurat(id) {
   try {
     const doc  = await db.collection('surat').doc(id).get();
-    const data = { id: doc.id, ...doc.data(), logo_kiri: settings.logo_kiri||'', logo_kanan: settings.logo_kanan||'', nama_sekolah: settings.nama_sekolah||doc.data().nama_sekolah, dinas_sekolah: settings.dinas||'', alamat_sekolah: settings.alamat||doc.data().alamat_sekolah, telp_sekolah: settings.telp||doc.data().telp_sekolah, email_sekolah: settings.email||doc.data().email_sekolah, website_sekolah: settings.website||'' };
+    const data = { id: doc.id, ...doc.data(), ...dataKop() };
     const tpl  = TEMPLATES[data.jenis_surat];
     document.getElementById('arsip-detail-judul').textContent = `${tpl?.nama||data.jenis_surat} — ${data.label_utama||''}`;
     document.getElementById('arsip-surat-preview').innerHTML  = tpl ? tpl.generate(data) : '<p>Template tidak ditemukan.</p>';
@@ -291,7 +303,7 @@ function cetakDariArsip() {
 async function cetakSuratArsip(id) {
   try {
     const doc  = await db.collection('surat').doc(id).get();
-    const data = { ...doc.data(), logo_kiri: settings.logo_kiri||'', logo_kanan: settings.logo_kanan||'', nama_sekolah: settings.nama_sekolah||doc.data().nama_sekolah, dinas_sekolah: settings.dinas||'', alamat_sekolah: settings.alamat||doc.data().alamat_sekolah, telp_sekolah: settings.telp||doc.data().telp_sekolah, email_sekolah: settings.email||doc.data().email_sekolah, website_sekolah: settings.website||'' };
+    const data = { ...doc.data(), ...dataKop() };
     const html = TEMPLATES[data.jenis_surat]?.generate(data) || '';
     document.getElementById('print-area').innerHTML = `<div class="surat-preview">${html}</div>`;
     document.getElementById('print-area').style.display = 'block';
@@ -332,6 +344,9 @@ async function isiFormDariArsip(id) {
     document.getElementById('jabatan-ttd').value = data.jabatan_ttd || '';
     document.getElementById('nama-ttd').value    = data.nama_ttd    || '';
     document.getElementById('nip-ttd').value     = data.nip_ttd     || '';
+    document.getElementById('ttd-posisi').value  = data.ttd_posisi || 'kanan';
+    document.getElementById('ttd-rata').value    = data.ttd_rata   || 'kiri';
+    document.getElementById('ttd-ruang').value   = data.ttd_ruang  || 'sedang';
     updateNomor();
 
     // Isi dynamic fields
@@ -411,6 +426,8 @@ async function loadSettingsFromFirebase() {
 function openSettings() {
   document.getElementById('modal-settings').style.display = 'flex';
   document.getElementById('set-dinas').value        = settings.dinas        || '';
+  document.getElementById('set-pemerintah').value   = settings.pemerintah ?? 'PEMERINTAH KABUPATEN MAGELANG';
+  document.getElementById('set-kodepos').value      = settings.kodepos     || '';
   document.getElementById('set-nama-sekolah').value = settings.nama_sekolah || '';
   document.getElementById('set-alamat').value       = settings.alamat       || '';
   document.getElementById('set-telp').value         = settings.telp         || '';
@@ -433,6 +450,8 @@ async function saveSettings() {
 
   const newSettings = {
     dinas:        document.getElementById('set-dinas').value,
+    pemerintah:   document.getElementById('set-pemerintah').value.trim(),
+    kodepos:      document.getElementById('set-kodepos').value.trim(),
     nama_sekolah: document.getElementById('set-nama-sekolah').value,
     alamat:       document.getElementById('set-alamat').value,
     telp:         document.getElementById('set-telp').value,
