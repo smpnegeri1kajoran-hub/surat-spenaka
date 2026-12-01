@@ -138,8 +138,86 @@ function dataKop() {
     website_sekolah:    settings.website        || '',
     logo_kiri:          settings.logo_kiri      || '',
     logo_kanan:         settings.logo_kanan     || '',
-    font_kop:           settings.font_kop       || 'Arial',
+    font:               settings.font           || 'bawaan',
   };
+}
+
+// ── Tanda tangan tambahan (opsional) ──────────────
+const MAKS_TTD_TAMBAHAN = 5;
+
+function posisiTtdBerikutnya() {
+  // Sarankan posisi yang paling jarang dipakai agar tanda tangan tersebar rata (kiri, tengah, kanan)
+  const hitung = { kiri: 0, tengah: 0, kanan: 0 };
+  hitung[document.getElementById('ttd-posisi').value]++;
+  document.querySelectorAll('#ttd-tambahan-list [data-f="posisi"]').forEach(s => hitung[s.value]++);
+  return ['kiri', 'tengah', 'kanan'].reduce((terbaik, p) => hitung[p] < hitung[terbaik] ? p : terbaik, 'kiri');
+}
+
+function tambahTtd(data) {
+  const list = document.getElementById('ttd-tambahan-list');
+  if (list.children.length >= MAKS_TTD_TAMBAHAN) {
+    showToast(`Maksimal ${MAKS_TTD_TAMBAHAN} tanda tangan tambahan`, 'error');
+    return;
+  }
+  data = data || {};
+  const posisi = data.posisi || posisiTtdBerikutnya();   // hitung sebelum kartu baru ditambahkan
+
+  const card = document.createElement('div');
+  card.className = 'ttd-card';
+  card.innerHTML = `
+    <div class="ttd-card-head">
+      <span class="ttd-card-judul"></span>
+      <button type="button" class="btn-hapus-ttd" onclick="hapusTtd(this)" title="Hapus tanda tangan ini">✕ Hapus</button>
+    </div>
+    <div class="form-group">
+      <label>Teks di atas jabatan <span class="opsional">(opsional, mis. Mengetahui,)</span></label>
+      <input type="text" data-f="atas" placeholder="Mengetahui,"/>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Jabatan</label><input type="text" data-f="jabatan" placeholder="Ketua Komite"/></div>
+      <div class="form-group"><label>Posisi</label>
+        <select data-f="posisi">
+          <option value="kiri">Kiri</option>
+          <option value="tengah">Tengah</option>
+          <option value="kanan">Kanan</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label>Nama</label><input type="text" data-f="nama" placeholder="Nama lengkap beserta gelar"/></div>
+    <div class="form-group"><label>NIP <span class="opsional">(kosongkan jika tidak ada)</span></label><input type="text" data-f="nip"/></div>`;
+  list.appendChild(card);
+
+  // isi nilai lewat DOM (bukan lewat string HTML) agar aman dari karakter khusus
+  ['atas', 'jabatan', 'nama', 'nip'].forEach(k => { card.querySelector(`[data-f="${k}"]`).value = data[k] || ''; });
+  card.querySelector('[data-f="posisi"]').value = posisi;
+  segarkanDaftarTtd();
+}
+
+function hapusTtd(tombol) {
+  tombol.closest('.ttd-card').remove();
+  segarkanDaftarTtd();
+}
+
+function segarkanDaftarTtd() {
+  const kartu = document.querySelectorAll('#ttd-tambahan-list .ttd-card');
+  kartu.forEach((k, i) => { k.querySelector('.ttd-card-judul').textContent = `Tanda tangan tambahan ${i + 1}`; });
+  const tombol = document.getElementById('btn-tambah-ttd');
+  const penuh = kartu.length >= MAKS_TTD_TAMBAHAN;
+  tombol.disabled = penuh;
+  tombol.textContent = penuh ? `Batas ${MAKS_TTD_TAMBAHAN} tanda tangan tambahan tercapai` : '➕ Tambah Tanda Tangan';
+}
+
+function ambilTtdTambahan() {
+  return [...document.querySelectorAll('#ttd-tambahan-list .ttd-card')].map(k => {
+    const v = f => k.querySelector(`[data-f="${f}"]`).value.trim();
+    return { atas: v('atas'), jabatan: v('jabatan'), nama: v('nama'), nip: v('nip'), posisi: v('posisi') };
+  }).filter(s => s.nama || s.jabatan);
+}
+
+function setTtdTambahan(daftar) {
+  document.getElementById('ttd-tambahan-list').innerHTML = '';
+  (daftar || []).forEach(s => tambahTtd(s));
+  segarkanDaftarTtd();
 }
 
 function collectData() {
@@ -155,6 +233,7 @@ function collectData() {
     ttd_posisi:     document.getElementById('ttd-posisi').value,
     ttd_rata:       document.getElementById('ttd-rata').value,
     ttd_ruang:      document.getElementById('ttd-ruang').value,
+    ttd_tambahan:   ambilTtdTambahan(),
   };
   TEMPLATES[currentType].fields.forEach(f => {
     const el = document.getElementById(`f_${f.id}`);
@@ -348,6 +427,7 @@ async function isiFormDariArsip(id) {
     document.getElementById('ttd-posisi').value  = data.ttd_posisi || 'kanan';
     document.getElementById('ttd-rata').value    = data.ttd_rata   || 'kiri';
     document.getElementById('ttd-ruang').value   = data.ttd_ruang  || 'sedang';
+    setTtdTambahan(data.ttd_tambahan || []);
     updateNomor();
 
     // Isi dynamic fields
@@ -426,25 +506,16 @@ async function loadSettingsFromFirebase() {
 }
 
 // ── Font surat ────────────────────────────────────
+// Satu pilihan font untuk seluruh surat (kop + isi). 'bawaan' = kop Arial, isi Times New Roman.
 // Font isi dipasang lewat variabel CSS (--font-isi) sehingga berlaku di preview, arsip, dan cetak.
-// Font kop dibaca langsung oleh kopHtml() dari data surat (font_kop).
+// Font kop dibaca langsung oleh kopHtml() dari data surat (d.font).
 function terapkanFont() {
-  document.documentElement.style.setProperty('--font-isi', stackFont(settings.font_isi, 'Times New Roman'));
+  document.documentElement.style.setProperty('--font-isi', stackFont(pasangFont(settings.font).isi, 'Times New Roman'));
 }
 
 function isiPilihanFont() {
-  const opsi = Object.keys(DAFTAR_FONT).map(n => `<option value="${n}">${n}</option>`).join('');
-  ['set-font-kop', 'set-font-isi'].forEach(id => { document.getElementById(id).innerHTML = opsi; });
-  document.getElementById('set-font-kop').value = settings.font_kop || 'Arial';
-  document.getElementById('set-font-isi').value = settings.font_isi || 'Times New Roman';
-  perbaruiContohFont();
-}
-
-function perbaruiContohFont() {
-  const kop = document.getElementById('set-font-kop').value;
-  const isi = document.getElementById('set-font-isi').value;
-  document.getElementById('contoh-font-kop').style.fontFamily = stackFont(kop, 'Arial');
-  document.getElementById('contoh-font-isi').style.fontFamily = stackFont(isi, 'Times New Roman');
+  const pilihan = document.getElementById('set-font');
+  pilihan.value = (settings.font && DAFTAR_FONT[settings.font]) ? settings.font : 'bawaan';
 }
 
 function openSettings() {
@@ -482,8 +553,7 @@ async function saveSettings() {
     dinas:        document.getElementById('set-dinas').value,
     pemerintah:   document.getElementById('set-pemerintah').value.trim(),
     kodepos:      document.getElementById('set-kodepos').value.trim(),
-    font_kop:     document.getElementById('set-font-kop').value,
-    font_isi:     document.getElementById('set-font-isi').value,
+    font:         document.getElementById('set-font').value,
     nama_sekolah: document.getElementById('set-nama-sekolah').value,
     alamat:       document.getElementById('set-alamat').value,
     telp:         document.getElementById('set-telp').value,

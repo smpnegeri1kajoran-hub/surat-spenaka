@@ -6,7 +6,7 @@
   <title>SuratKu — Sistem Surat Sekolah</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="style.css?v=20261201a"/>
 </head>
 <body>
 <div class="app">
@@ -115,6 +115,11 @@
               <option value="sedang" selected>Sedang</option>
               <option value="besar">Besar</option>
             </select>
+          </div>
+          <div class="ttd-tambahan-wrap">
+            <div id="ttd-tambahan-list"></div>
+            <button type="button" id="btn-tambah-ttd" class="btn-tambah-ttd" onclick="tambahTtd()">➕ Tambah Tanda Tangan</button>
+            <div class="font-catatan">Opsional, untuk surat yang ditandatangani lebih dari satu orang. Atur posisi tiap tanda tangan (kiri, tengah, atau kanan). Jika posisinya sama dengan yang lain, tanda tangan turun ke baris berikutnya.</div>
           </div>
         </div>
         <div class="form-actions">
@@ -227,14 +232,22 @@
         <label>Website <span style="font-weight:400;color:#aaa;">(opsional)</span></label>
         <input type="text" id="set-website" placeholder="www.spenaka.sch.id"/>
       </div>
-      <div class="form-row">
-        <div class="form-group"><label>Font Kop Surat</label><select id="set-font-kop" onchange="perbaruiContohFont()"></select></div>
-        <div class="form-group"><label>Font Isi Surat</label><select id="set-font-isi" onchange="perbaruiContohFont()"></select></div>
-      </div>
-      <div class="font-contoh">
-        <div id="contoh-font-kop" style="font-size:15px;font-weight:bold;">SMP NEGERI 1 KAJORAN</div>
-        <div id="contoh-font-isi" style="font-size:13px;">Yang bertanda tangan di bawah ini, menerangkan dengan sesungguhnya bahwa siswa tersebut adalah peserta didik aktif.</div>
-        <div class="font-catatan">Font harus terpasang di komputer/perangkat yang dipakai. Jika belum terpasang, tampilan otomatis memakai font serupa.</div>
+      <div class="form-group">
+        <label>Jenis Font <span style="font-weight:400;color:#aaa;">(untuk kop dan isi surat)</span></label>
+        <select id="set-font">
+          <option value="bawaan">Bawaan (kop Arial, isi Times New Roman)</option>
+          <option value="Times New Roman" style="font-family:'Times New Roman',serif;">Times New Roman</option>
+          <option value="Arial" style="font-family:Arial,sans-serif;">Arial</option>
+          <option value="Calibri" style="font-family:Calibri,sans-serif;">Calibri</option>
+          <option value="Cambria" style="font-family:Cambria,serif;">Cambria</option>
+          <option value="Tahoma" style="font-family:Tahoma,sans-serif;">Tahoma</option>
+          <option value="Verdana" style="font-family:Verdana,sans-serif;">Verdana</option>
+          <option value="Georgia" style="font-family:Georgia,serif;">Georgia</option>
+          <option value="Garamond" style="font-family:Garamond,serif;">Garamond</option>
+          <option value="Century Gothic" style="font-family:'Century Gothic',sans-serif;">Century Gothic</option>
+          <option value="Bookman Old Style" style="font-family:'Bookman Old Style',serif;">Bookman Old Style</option>
+        </select>
+        <div class="font-catatan">Font harus terpasang di komputer yang dipakai. Jika belum ada, otomatis diganti font yang mirip.</div>
       </div>
       <div class="form-row">
         <div class="form-group"><label>Kode Surat</label><input type="text" id="set-kode" placeholder="421"/></div>
@@ -273,7 +286,7 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-<script src="templates.js"></script>
-<script src="app.js"></script>
+<script src="templates.js?v=20261201a"></script>
+<script src="app.js?v=20261201a"></script>
 </body>
 </html>

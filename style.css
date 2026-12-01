@@ -171,7 +171,26 @@ code { background: #f0ede6; padding: 1px 5px; border-radius: 4px; font-size: 11p
 }
 
 /* ── Pilihan Font (Pengaturan) ── */
-.font-contoh { background: var(--cream); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin: -2px 0 14px; }
-.font-contoh #contoh-font-kop { text-align: center; margin-bottom: 6px; color: var(--ink); }
-.font-contoh #contoh-font-isi { line-height: 1.5; color: var(--ink); }
 .font-catatan { font-size: 11px; color: var(--ink-muted); margin-top: 8px; line-height: 1.5; font-family: 'Source Sans 3', sans-serif; }
+
+/* ── Tanda tangan tambahan: form ── */
+.ttd-tambahan-wrap { margin-top: 4px; }
+.ttd-card { background: var(--cream); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 12px 14px 2px; margin-bottom: 10px; }
+.ttd-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.ttd-card-judul { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.btn-hapus-ttd { background: none; border: none; font-size: 11px; color: #c05050; cursor: pointer; font-family: inherit; padding: 2px 4px; }
+.btn-hapus-ttd:hover { text-decoration: underline; }
+.ttd-card .opsional { font-weight: 400; color: #aaa; }
+.btn-tambah-ttd { width: 100%; padding: 9px; border-radius: 8px; border: 1.5px dashed #c8c4b8; background: var(--white); color: var(--ink-soft); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+.btn-tambah-ttd:hover:not(:disabled) { border-color: var(--gold); color: var(--ink); }
+.btn-tambah-ttd:disabled { opacity: 0.5; cursor: default; }
+
+/* ── Tanda tangan lebih dari satu: tampilan surat ── */
+.ttd-multi { margin-top: 32px; break-inside: avoid; page-break-inside: avoid; }
+.ttd-baris { display: grid; column-gap: 12px; break-inside: avoid; page-break-inside: avoid; }
+.ttd-baris + .ttd-baris { margin-top: 18px; }
+.ttd-blok2 { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
+.ttd-blok2.rata-kiri   { text-align: left; }
+.ttd-blok2.rata-tengah { text-align: center; }
+.ttd-blok2.rata-kanan  { text-align: right; }
+.ttd-bawah { margin-top: auto; }

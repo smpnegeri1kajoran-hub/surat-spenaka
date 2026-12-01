@@ -209,11 +209,17 @@ function stackFont(nama, cadangan) {
   return DAFTAR_FONT[nama] || DAFTAR_FONT[cadangan] || DAFTAR_FONT['Arial'];
 }
 
+// Satu pilihan font untuk seluruh surat. 'bawaan' = kop Arial + isi Times New Roman.
+function pasangFont(pilihan) {
+  if (pilihan && DAFTAR_FONT[pilihan]) return { kop: pilihan, isi: pilihan };
+  return { kop: 'Arial', isi: 'Times New Roman' };
+}
+
 function kopHtml(d) {
   const ada = v => v && String(v).trim() && String(v).trim() !== '-';
 
   // Pengaturan tampilan kop (ubah di sini bila perlu)
-  const FONT_KOP    = 'font-family:' + stackFont(d.font_kop, 'Arial') + ';';
+  const FONT_KOP    = 'font-family:' + stackFont(pasangFont(d.font).kop, 'Arial') + ';';
   const LEBAR_KOLOM = 76;  // lebar maksimum area logo kiri & kanan (px). Harus sama agar teks tetap di tengah.
   const INSET_ATAS  = 3;   // jarak (px) agar tepi atas logo sejajar dengan puncak huruf baris pertama
   const INSET_BAWAH = 2;   // jarak (px) agar tepi bawah logo sejajar dengan dasar huruf baris terakhir
@@ -263,24 +269,85 @@ function kopHtml(d) {
 }
 
 function ttdHtml(d) {
+  const ada = v => v && String(v).trim() && String(v).trim() !== '-';
   const tgl = d.tanggal_surat
     ? new Date(d.tanggal_surat).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'})
     : '...';
+  const POSISI  = ['kiri', 'tengah', 'kanan'];
   const pilihan = (v, daftar, def) => daftar.includes(v) ? v : def;
-  const posisi  = pilihan(d.ttd_posisi, ['kiri','tengah','kanan'], 'kanan');
-  const rata    = pilihan(d.ttd_rata,   ['kiri','tengah','kanan'], 'kiri');
+  const posisi  = pilihan(d.ttd_posisi, POSISI, 'kanan');
+  const rata    = pilihan(d.ttd_rata,   POSISI, 'kiri');
   const tinggi  = { kecil: 40, sedang: 64, besar: 90 }[d.ttd_ruang] || 64;
+  const barisTanggal = `${d.tempat_ttd ? d.tempat_ttd + ', ' : ''}${tgl}`;
 
-  return `
+  // Tanda tangan tambahan (opsional); kartu yang kosong diabaikan
+  const tambahan = (Array.isArray(d.ttd_tambahan) ? d.ttd_tambahan : [])
+    .filter(s => s && (ada(s.nama) || ada(s.jabatan)));
+
+  // ── Satu penandatangan: tampilan seperti biasa ──
+  if (!tambahan.length) {
+    return `
     <div class="ttd-area pos-${posisi}">
       <div class="ttd-blok rata-${rata}">
-        <div>${d.tempat_ttd ? d.tempat_ttd + ', ' : ''}${tgl}</div>
+        <div>${barisTanggal}</div>
         <div>${d.jabatan_ttd || 'Kepala Sekolah'},</div>
         <div class="ttd-ruang" style="height:${tinggi}px;"></div>
         <div class="ttd-nama">${d.nama_ttd || '...'}</div>
         ${d.nip_ttd ? `<div class="ttd-nip">NIP. ${d.nip_ttd}</div>` : ''}
       </div>
     </div>`;
+  }
+
+  // ── Beberapa penandatangan ──
+  const semua = [
+    { atas: barisTanggal, jabatan: d.jabatan_ttd || 'Kepala Sekolah', nama: d.nama_ttd || '...', nip: d.nip_ttd, posisi },
+    ...tambahan.map(s => ({
+      atas: s.atas || '', jabatan: s.jabatan || '', nama: s.nama || '...', nip: s.nip || '',
+      posisi: pilihan(s.posisi, POSISI, 'kiri'),
+    })),
+  ];
+
+  // Susun ke baris: tiap baris punya 3 slot (kiri/tengah/kanan). Jika slot sudah terisi,
+  // tanda tangan turun ke baris berikutnya.
+  const baris = [];
+  semua.forEach(s => {
+    let b = baris.find(r => !r[s.posisi]);
+    if (!b) { b = {}; baris.push(b); }
+    b[s.posisi] = s;
+  });
+
+  const koma = j => /[,;:]\s*$/.test(String(j)) ? j : j + ',';
+  const SELF = { kiri: 'start', tengah: 'center', kanan: 'end' };
+
+  const htmlBaris = baris.map(row => {
+    const isi     = POSISI.filter(p => row[p]);
+    const adaAtas = isi.some(p => ada(row[p].atas));
+    const adaNip  = isi.some(p => ada(row[p].nip));
+    // kolom: 1 orang = 1 kolom, kiri+kanan = 2 kolom, ada yang di tengah = 3 kolom
+    const tigaKolom = !!row.tengah;
+    const jmlKolom  = tigaKolom ? 3 : (isi.length === 1 ? 1 : 2);
+    const noKolom   = tigaKolom ? { kiri: 1, tengah: 2, kanan: 3 }
+                    : (isi.length === 1 ? { kiri: 1, kanan: 1 } : { kiri: 1, kanan: 2 });
+
+    const blok = isi.map(p => {
+      const s = row[p];
+      const sendiri = isi.length === 1 ? 'min-width:220px;max-width:60%;' : '';
+      return `
+      <div class="ttd-blok2 rata-${rata}" style="grid-column:${noKolom[p]};justify-self:${SELF[p]};${sendiri}">
+        ${adaAtas ? `<div>${ada(s.atas) ? s.atas : '&nbsp;'}</div>` : ''}
+        <div>${ada(s.jabatan) ? koma(s.jabatan) : '&nbsp;'}</div>
+        <div class="ttd-ruang" style="height:${tinggi}px;flex:none;"></div>
+        <div class="ttd-bawah">
+          <div class="ttd-nama">${s.nama}</div>
+          ${ada(s.nip) ? `<div class="ttd-nip">NIP. ${s.nip}</div>` : (adaNip ? '<div class="ttd-nip">&nbsp;</div>' : '')}
+        </div>
+      </div>`;
+    }).join('');
+
+    return `<div class="ttd-baris" style="grid-template-columns:repeat(${jmlKolom}, minmax(0, 1fr));">${blok}</div>`;
+  }).join('');
+
+  return `<div class="ttd-multi">${htmlBaris}</div>`;
 }
 
 function tahunAjaran() {
