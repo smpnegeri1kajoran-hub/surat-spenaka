@@ -301,10 +301,13 @@ function ttdHtml(d) {
   // ── Beberapa penandatangan ──
   const semua = [
     { atas: barisTanggal, jabatan: d.jabatan_ttd || 'Kepala Sekolah', nama: d.nama_ttd || '...', nip: d.nip_ttd, posisi },
-    ...tambahan.map(s => ({
-      atas: s.atas || '', jabatan: s.jabatan || '', nama: s.nama || '...', nip: s.nip || '',
-      posisi: pilihan(s.posisi, POSISI, 'kiri'),
-    })),
+    ...tambahan.map(s => {
+      let atas = s.atas || '', jabatan = s.jabatan || '';
+      // Jika hanya satu teks yang diisi (mis. "Ketua Panitia" diketik di kolom "teks di atas jabatan"),
+      // anggap itu jabatan agar sejajar dengan jabatan penandatangan lain ("Kepala Sekolah,")
+      if (!ada(jabatan) && ada(atas)) { jabatan = atas; atas = ''; }
+      return { atas, jabatan, nama: s.nama || '...', nip: s.nip || '', posisi: pilihan(s.posisi, POSISI, 'kiri') };
+    }),
   ];
 
   // Susun ke baris: tiap baris punya 3 slot (kiri/tengah/kanan). Jika slot sudah terisi,

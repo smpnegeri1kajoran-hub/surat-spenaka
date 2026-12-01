@@ -169,12 +169,8 @@ function tambahTtd(data) {
       <span class="ttd-card-judul"></span>
       <button type="button" class="btn-hapus-ttd" onclick="hapusTtd(this)" title="Hapus tanda tangan ini">✕ Hapus</button>
     </div>
-    <div class="form-group">
-      <label>Teks di atas jabatan <span class="opsional">(opsional, mis. Mengetahui,)</span></label>
-      <input type="text" data-f="atas" placeholder="Mengetahui,"/>
-    </div>
     <div class="form-row">
-      <div class="form-group"><label>Jabatan</label><input type="text" data-f="jabatan" placeholder="Ketua Komite"/></div>
+      <div class="form-group"><label>Jabatan</label><input type="text" data-f="jabatan" placeholder="Ketua Panitia"/></div>
       <div class="form-group"><label>Posisi</label>
         <select data-f="posisi">
           <option value="kiri">Kiri</option>
@@ -184,7 +180,8 @@ function tambahTtd(data) {
       </div>
     </div>
     <div class="form-group"><label>Nama</label><input type="text" data-f="nama" placeholder="Nama lengkap beserta gelar"/></div>
-    <div class="form-group"><label>NIP <span class="opsional">(kosongkan jika tidak ada)</span></label><input type="text" data-f="nip"/></div>`;
+    <div class="form-group"><label>NIP <span class="opsional">(kosongkan jika tidak ada)</span></label><input type="text" data-f="nip"/></div>
+    <div class="form-group"><label>Teks di atas jabatan <span class="opsional">(opsional, mis. Mengetahui,)</span></label><input type="text" data-f="atas" placeholder="Mengetahui,"/></div>`;
   list.appendChild(card);
 
   // isi nilai lewat DOM (bukan lewat string HTML) agar aman dari karakter khusus
