@@ -61,8 +61,8 @@ const TEMPLATES = {
     generate(d) {
       const agendaHtml = (d.agenda||'').split('\n').map(a=>a.trim()).filter(Boolean).map(a=>`<li>${a}</li>`).join('');
       return `
-        <div class="kop-surat">${kopHtml(d)}</div><br/>
-        <table style="width:100%;font-size:13px;margin-bottom:10px;">
+        <div class="kop-surat">${kopHtml(d)}</div>
+        <table class="tabel-nomor" style="width:100%;font-size:13px;margin-bottom:10px;">
           <tr><td style="width:80px;">Nomor</td><td style="width:10px;">:</td><td>${d.nomor_surat}</td></tr>
           <tr><td>Lampiran</td><td>:</td><td>-</td></tr>
           <tr><td>Perihal</td><td>:</td><td><strong>Undangan ${d.acara||'...'}</strong></td></tr>
@@ -96,8 +96,8 @@ const TEMPLATES = {
     labelUtama: d => d.perihal || '—',
     generate(d) {
       return `
-        <div class="kop-surat">${kopHtml(d)}</div><br/>
-        <table style="width:100%;font-size:13px;margin-bottom:10px;">
+        <div class="kop-surat">${kopHtml(d)}</div>
+        <table class="tabel-nomor" style="width:100%;font-size:13px;margin-bottom:10px;">
           <tr><td style="width:80px;">Nomor</td><td style="width:10px;">:</td><td>${d.nomor_surat}</td></tr>
           <tr><td>Lampiran</td><td>:</td><td>1 (satu) berkas</td></tr>
           <tr><td>Perihal</td><td>:</td><td><strong>${d.perihal||'...'}</strong></td></tr>
@@ -175,7 +175,7 @@ const TEMPLATES = {
         <div class="kop-surat">${kopHtml(d)}</div>
         <div class="surat-judul"><div class="surat-judul-teks">Surat Edaran</div></div>
         <div class="surat-nomor">Nomor: ${d.nomor_surat}</div>
-        <table style="width:100%;font-size:13px;margin-bottom:14px;">
+        <table class="tabel-nomor" style="width:100%;font-size:13px;margin-bottom:14px;">
           <tr><td style="width:80px;">Kepada</td><td style="width:10px;">:</td><td>${d.kepada||'Yth. Seluruh Warga Sekolah'}</td></tr>
           <tr><td>Perihal</td><td>:</td><td><strong>${d.perihal||'...'}</strong></td></tr>
         </table>
